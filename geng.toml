@@ -1,0 +1,12 @@
+[package]
+name = "github.com/gilramir/gren-i18next"
+version = "1.0.0"
+summary = "A module to load, decode and use translations in your app"
+license = "BSD-3-Clause"
+geng = "0.6.0 <= v < 0.7.0"
+
+[platform]
+runtime = "any"
+
+[modules]
+exposed = ["I18Next"]

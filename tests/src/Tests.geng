@@ -37,8 +37,8 @@ translationJsonEn =
     },
     "englishOnly": "This key only exists in english",
     "englishOnlyPlaceholder": "Only english with {{firstName}} {{lastName}}"
-  }
-  """
+    }
+    """
 
 
 translationJsonDe : String
@@ -53,8 +53,8 @@ translationJsonDe =
       "hello": "Hallo",
       "goodDay": "Guten Tag {{firstName}} {{lastName}}"
     }
-  }
-  """
+    }
+    """
 
 
 invalidTranslationJson : String

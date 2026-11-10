@@ -310,11 +310,19 @@ customReplace getTranslations delims lift translationKey replacements =
                 placeholderReplacers =
                     Array.map
                         (\{ placeholder = key, replacement = value } translationElement ->
-                            if Unconverted (Placeholder key) == translationElement then
-                                Converted value
+                            -- a match, not `==`: comparing elements would ask
+                            -- for equality on `a`, which a replacement such
+                            -- as Html does not have
+                            when translationElement is
+                                Unconverted (Placeholder name) ->
+                                    if name == key then
+                                        Converted value
 
-                            else
-                                translationElement
+                                    else
+                                        translationElement
+
+                                _ ->
+                                    translationElement
                         )
                         replacements
             in
