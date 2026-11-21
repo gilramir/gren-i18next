@@ -1,9 +1,22 @@
 module I18Next exposing
-    ( Translations, Delims(..), Replacements, CustomReplacements, initialTranslations
+    ( CustomReplacements
+    , Delims(..)
+    , Replacements
+    , Translations
+    , Tree
+    , customTr
+    , customTrf
+    , fromTree
+    , hasKey
+    , initialTranslations
+    , keys
+    , object
+    , string
+    , t
+    , tf
+    , tr
     , translationsDecoder
-    , t, tr, tf, trf, customTr, customTrf
-    , keys, hasKey
-    , Tree, fromTree, string, object
+    , trf
     )
 
 {-| This library provides a solution to load and display translations in your
@@ -78,7 +91,7 @@ custom delimiters(start and end) to account for different types of placeholders.
 type Delims
     = Curly
     | Underscore
-    | Custom { opening: String, closing: String }
+    | Custom { opening : String, closing : String }
 
 
 {-| An alias for replacements for use with placeholders. Each tuple should
@@ -87,7 +100,7 @@ the placeholder as the second entry. See [`tr`](I18Next#tr) and
 [`trf`](I18Next#trf) for usage examples.
 -}
 type alias Replacements =
-    Array { placeholder: String, replacement: String }
+    Array { placeholder : String, replacement : String }
 
 
 {-| Use this to initialize Translations in your model. This may be needed
@@ -215,11 +228,11 @@ replacePlaceholders replacements delims str =
         replacements
 
 
-delimsToTuple : Delims -> { opening: String, closing: String }
+delimsToTuple : Delims -> { opening : String, closing : String }
 delimsToTuple delims =
     when delims is
         Curly ->
-            { opening = "{{",  closing = "}}" }
+            { opening = "{{", closing = "}}" }
 
         Underscore ->
             { opening = "__", closing = "__" }
@@ -235,7 +248,7 @@ the placeholder as the second entry. It can be anything, for example `Html`. See
 [`customTrf`](I18Next#customTrf) for usage examples.
 -}
 type alias CustomReplacements a =
-    Array { placeholder: String, replacement: a }
+    Array { placeholder : String, replacement : a }
 
 
 type TranslationPiece
@@ -400,15 +413,18 @@ of languages, the function will try each language in the list.
 tf : Array Translations -> String -> String
 tf translationsArray key =
     let
-        first = Array.takeFirst 1 translationsArray
-        rest = Array.dropFirst 1 translationsArray
-    in
-        when first is
-            [ (Translations translations) ] ->
-                Dict.get key translations |> Maybe.withDefault (tf rest key)
+        first =
+            Array.takeFirst 1 translationsArray
 
-            _ ->
-                key
+        rest =
+            Array.dropFirst 1 translationsArray
+    in
+    when first is
+        [ Translations translations ] ->
+            Dict.get key translations |> Maybe.withDefault (tf rest key)
+
+        _ ->
+            key
 
 
 {-| Combines the [`tr`](I18Next#tr) and the [`tf`](I18Next#tf) function.
@@ -427,24 +443,27 @@ at the same time.
 trf : Array Translations -> Delims -> String -> Replacements -> String
 trf translationsArray delims key replacements =
     let
-        first = Array.takeFirst 1 translationsArray
-        rest = Array.dropFirst 1 translationsArray
+        first =
+            Array.takeFirst 1 translationsArray
+
+        rest =
+            Array.dropFirst 1 translationsArray
     in
-        when first is
-            [ (Translations translations) ] ->
-                when Dict.get key translations is
-                    Just str ->
-                        replacePlaceholders replacements delims str
+    when first is
+        [ Translations translations ] ->
+            when Dict.get key translations is
+                Just str ->
+                    replacePlaceholders replacements delims str
 
-                    Nothing ->
-                        trf rest delims key replacements
+                Nothing ->
+                    trf rest delims key replacements
 
-            [] ->
-                key
+        [] ->
+            key
 
-            -- Impossible, but we do this to please the compiler
-            _ ->
-                key
+        -- Impossible, but we do this to please the compiler
+        _ ->
+            key
 
 
 {-| Represents the leaf of a translations tree. It holds the actual translation
@@ -457,12 +476,13 @@ string =
 
 {-| Let's you arrange your translations in a hierarchy of objects.
 -}
-object : Array { label: String, item: Tree } -> Tree
+object : Array { label : String, item : Tree } -> Tree
 object =
     --Dict.fromArray >> Branch
     labelItemArrayDictFromArray >> Branch
 
-labelItemArrayDictFromArray : Array { label: String, item: Tree } -> (Dict String Tree)
+
+labelItemArrayDictFromArray : Array { label : String, item : Tree } -> (Dict String Tree)
 labelItemArrayDictFromArray labelItemArray =
     Array.foldl
         (\{ label = key, item = value } acc ->
@@ -470,6 +490,7 @@ labelItemArrayDictFromArray labelItemArray =
         )
         Dict.empty
         labelItemArray
+
 
 {-| Create a [`Translations`](I18Next#Translations) value from a list of pairs.
 
@@ -491,7 +512,7 @@ labelItemArrayDictFromArray labelItemArray =
     t translations "custom.morning" -- "Morning"
 
 -}
-fromTree : Array { label: String, item: Tree } -> Translations
+fromTree : Array { label : String, item : Tree } -> Translations
 fromTree =
     --Dict.fromArray >> flattenTranslations >> Translations
     labelItemArrayDictFromArray >> flattenTranslations >> Translations
