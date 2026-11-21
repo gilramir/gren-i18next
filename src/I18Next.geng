@@ -66,6 +66,7 @@ functions let you build a `Translations` value programmatically.
 -}
 
 import Dict exposing (Dict)
+import I18Next.Reason as Reason
 import Json.Decode as Decode exposing (Decoder)
 
 
@@ -211,7 +212,7 @@ flattenTranslationsHelp initialValue namespace dict =
 -}
 t : Translations -> String -> String
 t (Translations translations) key =
-    Dict.get key translations |> Maybe.withDefault key
+    Dict.get key translations |> Maybe.withDefault (meant Reason.NotKnown key)
 
 
 replacePlaceholders : Replacements -> Delims -> String -> String
@@ -358,7 +359,7 @@ customReplace getTranslations delims lift translationKey replacements =
                     )
 
         Nothing ->
-            [ lift translationKey ]
+            meant Reason.NotKnown [ lift translationKey ]
 
 
 {-| Like [`customTr`](I18Next#customTr) but with support for fallback languages.
@@ -374,7 +375,7 @@ customTrf translationsArray =
             translationsArray
                 |> Array.mapAndKeepJust getByKey
                 |> Array.first
-                |> Maybe.withDefault translationsKey
+                |> Maybe.withDefault (meant Reason.NotKnown translationsKey)
                 |> Just
         )
 
@@ -396,7 +397,7 @@ tr (Translations translations) delims key replacements =
             replacePlaceholders replacements delims str
 
         Nothing ->
-            key
+            meant Reason.NotKnown key
 
 
 {-| Translate a value and try different fallback languages by providing a list
@@ -421,7 +422,7 @@ tf translationsArray key =
     in
     when first is
         [ Translations translations ] ->
-            Dict.get key translations |> Maybe.withDefault (tf rest key)
+            Dict.get key translations |> Maybe.withDefault (meant Reason.NotKnown (tf rest key))
 
         _ ->
             key
@@ -456,7 +457,7 @@ trf translationsArray delims key replacements =
                     replacePlaceholders replacements delims str
 
                 Nothing ->
-                    trf rest delims key replacements
+                    meant Reason.NotKnown (trf rest delims key replacements)
 
         [] ->
             key

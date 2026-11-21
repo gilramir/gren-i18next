@@ -1,0 +1,11 @@
+module I18Next.Reason exposing (Reason(..))
+
+{-| Why a fallback in this package runs: each `meant` names one of these
+(geng-lang `docs/user/checks.md`), and `geng checks` holds every one to
+running and every reason to being used. -}
+
+
+{-| The reasons a `meant` here names. -}
+type Reason
+    = {-| the key is not in these translations, so the next language, or else the key itself, is the answer -}
+      NotKnown
