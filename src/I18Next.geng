@@ -215,18 +215,68 @@ t (Translations translations) key =
     Dict.get key translations |> Maybe.withDefault (meant Reason.NotKnown key)
 
 
+{-| Puts each value in place of its placeholder, in one pass from left to
+right, so a value put in is never searched for placeholders itself: a value
+`{{name}}` stays `{{name}}`. When two replacements name the same placeholder,
+the first is used.
+-}
 replacePlaceholders : Replacements -> Delims -> String -> String
 replacePlaceholders replacements delims str =
     let
         { opening = start, closing = end } =
             delimsToTuple delims
     in
-    Array.foldl
-        (\{ placeholder = key, replacement = value } acc ->
-            String.replace (start ++ key ++ end) value acc
-        )
-        str
-        replacements
+    if String.isEmpty start then
+        -- nothing marks where a placeholder begins, so each is looked for as
+        -- a whole
+        Array.foldl
+            (\{ placeholder = key, replacement = value } acc ->
+                String.replace (key ++ end) value acc
+            )
+            str
+            replacements
+
+    else
+        replaceFrom replacements start end str []
+            |> String.join ""
+
+
+{-| The pieces of `rest` with its placeholders replaced, after `done`. -}
+replaceFrom : Replacements -> String -> String -> String -> Array String -> Array String
+replaceFrom replacements start end rest done =
+    when String.firstIndexOf start rest is
+        Nothing ->
+            Array.pushLast rest done
+
+        Just at ->
+            let
+                before =
+                    String.takeFirst at rest
+
+                after =
+                    String.dropFirst (at + String.count start) rest
+
+                found =
+                    String.firstIndexOf end after
+                        |> Maybe.andThen
+                            (\close ->
+                                Array.findFirst (\r -> r.placeholder == String.takeFirst close after) replacements
+                                    |> Maybe.map
+                                        (\r ->
+                                            { value = r.value.replacement
+                                            , tail = String.dropFirst (close + String.count end) after
+                                            }
+                                        )
+                            )
+            in
+            when found is
+                Just { value, tail } ->
+                    replaceFrom replacements start end tail (done |> Array.pushLast before |> Array.pushLast value)
+
+                Nothing ->
+                    -- not a placeholder we have a value for: the delimiter
+                    -- stays, and the search goes on just after it
+                    replaceFrom replacements start end after (done |> Array.pushLast before |> Array.pushLast start)
 
 
 delimsToTuple : Delims -> { opening : String, closing : String }

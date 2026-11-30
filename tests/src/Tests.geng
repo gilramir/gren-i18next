@@ -153,7 +153,55 @@ translateWithPlaceholders =
             \_ ->
                 tr translationsEn Curly "some.non-existing.key" replacements
                     |> Expect.equal "some.non-existing.key"
+        , test "a value is not searched for later placeholders" <|
+            \_ ->
+                tr oneLine
+                    Curly
+                    "line"
+                    [ { placeholder = "host", replacement = "{{why}}" }
+                    , { placeholder = "why", replacement = "refused" }
+                    ]
+                    |> Expect.equal "{{why}}: refused"
+        , test "a value is not searched for earlier placeholders" <|
+            \_ ->
+                tr oneLine
+                    Curly
+                    "line"
+                    [ { placeholder = "why", replacement = "{{host}}" }
+                    , { placeholder = "host", replacement = "example.org" }
+                    ]
+                    |> Expect.equal "example.org: {{host}}"
+        , test "an opening delimiter with no placeholder after it stays" <|
+            \_ ->
+                tr oneLine Curly "stray" [ { placeholder = "name", replacement = "Peter" } ]
+                    |> Expect.equal "{{ not one, {{ Peter }}"
+        , test "the same delimiter opening and closing" <|
+            \_ ->
+                tr oneLine
+                    Underscore
+                    "underscores"
+                    [ { placeholder = "a", replacement = "x" }
+                    , { placeholder = "b", replacement = "y" }
+                    ]
+                    |> Expect.equal "x y and __c__"
+        , test "text before a placeholder that is not all ASCII" <|
+            \_ ->
+                tr oneLine Curly "emoji" [ { placeholder = "name", replacement = "Peter" } ]
+                    |> Expect.equal "😀 Hello Peter, 안녕"
         ]
+
+
+oneLine : Translations
+oneLine =
+    Decode.decodeString translationsDecoder
+        """
+        { "line": "{{host}}: {{why}}"
+        , "stray": "{{ not one, {{ {{name}} }}"
+        , "underscores": "__a__ __b__ and __c__"
+        , "emoji": "😀 Hello {{name}}, 안녕"
+        }
+        """
+        |> Result.withDefault initialTranslations
 
 
 type PseudoHTML
