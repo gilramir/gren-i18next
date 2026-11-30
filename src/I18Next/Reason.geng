@@ -9,3 +9,7 @@ running and every reason to being used. -}
 type Reason
     = {-| the key is not in these translations, so the next language, or else the key itself, is the answer -}
       NotKnown
+    | {-| no placeholder is left in the rest of the text, which is kept as it is -}
+      NoMore
+    | {-| a delimiter starts no placeholder there is a value for, so it is kept as written -}
+      NoValue

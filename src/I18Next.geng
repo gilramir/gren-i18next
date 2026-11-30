@@ -246,7 +246,7 @@ replaceFrom : Replacements -> String -> String -> String -> Array String -> Arra
 replaceFrom replacements start end rest done =
     when String.firstIndexOf start rest is
         Nothing ->
-            Array.pushLast rest done
+            meant Reason.NoMore (Array.pushLast rest done)
 
         Just at ->
             let
@@ -276,7 +276,7 @@ replaceFrom replacements start end rest done =
                 Nothing ->
                     -- not a placeholder we have a value for: the delimiter
                     -- stays, and the search goes on just after it
-                    replaceFrom replacements start end after (done |> Array.pushLast before |> Array.pushLast start)
+                    meant Reason.NoValue (replaceFrom replacements start end after (done |> Array.pushLast before |> Array.pushLast start))
 
 
 delimsToTuple : Delims -> { opening : String, closing : String }
