@@ -2,22 +2,21 @@ module Tests exposing (..)
 
 import Expect
 import Fuzz
-import I18Next
-    exposing
-        ( Delims(..)
-        , Replacements
-        , Translations
-        , customTr
-        , customTrf
-        , hasKey
-        , initialTranslations
-        , keys
-        , t
-        , tf
-        , tr
-        , translationsDecoder
-        , trf
-        )
+import I18Next exposing
+    ( Delims(..)
+    , Replacements
+    , Translations
+    , customTr
+    , customTrf
+    , hasKey
+    , initialTranslations
+    , keys
+    , t
+    , tf
+    , tr
+    , translationsDecoder
+    , trf
+    )
 import Json.Decode as Decode
 import Set
 import Test exposing (..)
@@ -95,99 +94,86 @@ invalidReplacements =
     ]
 
 
-decode : Test
+decode : Test {}
 decode =
-    describe "translationsDecoder"
-        [ test "decodes a translation JSON" <|
-            \{} ->
-                when Decode.decodeString translationsDecoder translationJsonEn is
-                    Ok _ ->
-                        Expect.pass
+    group "translationsDecoder"
+        [ pure "decodes a translation JSON" <| \{} ->
+            when Decode.decodeString translationsDecoder translationJsonEn is
+                Ok _ ->
+                    Expect.pass
 
-                    Err err ->
-                        Expect.fail <| Decode.errorToString err
-        , test "fails if it gets an invalid translations JSON" <|
-            \{} ->
-                when Decode.decodeString translationsDecoder invalidTranslationJson is
-                    Ok _ ->
-                        Expect.fail "Decoding passed but should have failed."
+                Err err ->
+                    Expect.fail <| Decode.errorToString err
+        , pure "fails if it gets an invalid translations JSON" <| \{} ->
+            when Decode.decodeString translationsDecoder invalidTranslationJson is
+                Ok _ ->
+                    Expect.fail "Decoding passed but should have failed."
 
-                    Err err ->
-                        Expect.pass
-        , test "fails when the JSON is a string and not an object" <|
-            \{} ->
-                when Decode.decodeString translationsDecoder "\"String\"" is
-                    Ok _ ->
-                        Expect.fail "Decoding passed but should have failed."
+                Err err ->
+                    Expect.pass
+        , pure "fails when the JSON is a string and not an object" <| \{} ->
+            when Decode.decodeString translationsDecoder "\"String\"" is
+                Ok _ ->
+                    Expect.fail "Decoding passed but should have failed."
 
-                    Err err ->
-                        Expect.pass
+                Err err ->
+                    Expect.pass
         ]
 
 
-translate : Test
+translate : Test {}
 translate =
-    describe "the t function"
-        [ test "returns the translation for a key if it exists" <|
-            \{} ->
-                t translationsEn "buttons.save" |> Expect.equal "Save"
-        , test "returns the key if it doesn not exists" <|
-            \{} ->
-                t translationsEn "some.non-existing.key"
-                    |> Expect.equal "some.non-existing.key"
+    group "the t function"
+        [ pure "returns the translation for a key if it exists" <| \{} ->
+            t translationsEn "buttons.save" |> Expect.equal "Save"
+        , pure "returns the key if it doesn not exists" <| \{} ->
+            t translationsEn "some.non-existing.key"
+                |> Expect.equal "some.non-existing.key"
         ]
 
 
-translateWithPlaceholders : Test
+translateWithPlaceholders : Test {}
 translateWithPlaceholders =
-    describe "the tr function"
-        [ test "translates and replaces placeholders" <|
-            \_ ->
-                tr translationsEn Curly "greetings.goodDay" replacements
-                    |> Expect.equal "Good Day Peter Griffin"
-        , test "tr does not replace if the match can't be found" <|
-            \_ ->
-                tr translationsEn Curly "greetings.goodDay" invalidReplacements
-                    |> Expect.equal "Good Day {{firstName}} {{lastName}}"
-        , test "tr returns the key if it doesn not exists" <|
-            \_ ->
-                tr translationsEn Curly "some.non-existing.key" replacements
-                    |> Expect.equal "some.non-existing.key"
-        , test "a value is not searched for later placeholders" <|
-            \_ ->
-                tr oneLine
-                    Curly
-                    "line"
-                    [ { placeholder = "host", replacement = "{{why}}" }
-                    , { placeholder = "why", replacement = "refused" }
-                    ]
-                    |> Expect.equal "{{why}}: refused"
-        , test "a value is not searched for earlier placeholders" <|
-            \_ ->
-                tr oneLine
-                    Curly
-                    "line"
-                    [ { placeholder = "why", replacement = "{{host}}" }
-                    , { placeholder = "host", replacement = "example.org" }
-                    ]
-                    |> Expect.equal "example.org: {{host}}"
-        , test "an opening delimiter with no placeholder after it stays" <|
-            \_ ->
-                tr oneLine Curly "stray" [ { placeholder = "name", replacement = "Peter" } ]
-                    |> Expect.equal "{{ not one, {{ Peter }}"
-        , test "the same delimiter opening and closing" <|
-            \_ ->
-                tr oneLine
-                    Underscore
-                    "underscores"
-                    [ { placeholder = "a", replacement = "x" }
-                    , { placeholder = "b", replacement = "y" }
-                    ]
-                    |> Expect.equal "x y and __c__"
-        , test "text before a placeholder that is not all ASCII" <|
-            \_ ->
-                tr oneLine Curly "emoji" [ { placeholder = "name", replacement = "Peter" } ]
-                    |> Expect.equal "😀 Hello Peter, 안녕"
+    group "the tr function"
+        [ pure "translates and replaces placeholders" <| \_ ->
+            tr translationsEn Curly "greetings.goodDay" replacements
+                |> Expect.equal "Good Day Peter Griffin"
+        , pure "tr does not replace if the match can't be found" <| \_ ->
+            tr translationsEn Curly "greetings.goodDay" invalidReplacements
+                |> Expect.equal "Good Day {{firstName}} {{lastName}}"
+        , pure "tr returns the key if it doesn not exists" <| \_ ->
+            tr translationsEn Curly "some.non-existing.key" replacements
+                |> Expect.equal "some.non-existing.key"
+        , pure "a value is not searched for later placeholders" <| \_ ->
+            tr oneLine
+                Curly
+                "line"
+                [ { placeholder = "host", replacement = "{{why}}" }
+                , { placeholder = "why", replacement = "refused" }
+                ]
+                |> Expect.equal "{{why}}: refused"
+        , pure "a value is not searched for earlier placeholders" <| \_ ->
+            tr oneLine
+                Curly
+                "line"
+                [ { placeholder = "why", replacement = "{{host}}" }
+                , { placeholder = "host", replacement = "example.org" }
+                ]
+                |> Expect.equal "example.org: {{host}}"
+        , pure "an opening delimiter with no placeholder after it stays" <| \_ ->
+            tr oneLine Curly "stray" [ { placeholder = "name", replacement = "Peter" } ]
+                |> Expect.equal "{{ not one, {{ Peter }}"
+        , pure "the same delimiter opening and closing" <| \_ ->
+            tr oneLine
+                Underscore
+                "underscores"
+                [ { placeholder = "a", replacement = "x" }
+                , { placeholder = "b", replacement = "y" }
+                ]
+                |> Expect.equal "x y and __c__"
+        , pure "text before a placeholder that is not all ASCII" <| \_ ->
+            tr oneLine Curly "emoji" [ { placeholder = "name", replacement = "Peter" } ]
+                |> Expect.equal "😀 Hello Peter, 안녕"
         ]
 
 
@@ -208,159 +194,167 @@ type PseudoHTML
     = Text String
     | Link String
 
-translateWithCustomizedReturnType : Test
+
+translateWithCustomizedReturnType : Test {}
 translateWithCustomizedReturnType =
-    describe "the customTr function"
-        [ test "translates and replaces placeholders" <|
-            \_ ->
-                customTr translationsEn Curly Text "greetings.goodDay"
+    group "the customTr function"
+        [ pure "translates and replaces placeholders" <| \_ ->
+            customTr translationsEn
+                Curly
+                Text
+                "greetings.goodDay"
                 [ { placeholder = "firstName", replacement = Link "Test" }
                 , { placeholder = "lastName", replacement = Link "Max" }
                 ]
-                    |> Expect.equal [ Text "Good Day ", Link "Test", Text " ", Link "Max", Text "" ]
-        , test "tr does not replace if the match can't be found" <|
-            \_ ->
-                customTr translationsEn Curly Text "greetings.goodDay"
+                |> Expect.equal [ Text "Good Day ", Link "Test", Text " ", Link "Max", Text "" ]
+        , pure "tr does not replace if the match can't be found" <| \_ ->
+            customTr translationsEn
+                Curly
+                Text
+                "greetings.goodDay"
                 [ { placeholder = "lastName", replacement = Link "Max" } ]
-                    |> Expect.equal [ Text "Good Day {{firstName}} ", Link "Max", Text "" ]
-        , test "can handle malformed nested inner placeholders" <|
-            \_ ->
-                let
-                    malformedTranslations =
-                        I18Next.fromTree
+                |> Expect.equal [ Text "Good Day {{firstName}} ", Link "Max", Text "" ]
+        , pure "can handle malformed nested inner placeholders" <| \_ ->
+            let
+                malformedTranslations =
+                    I18Next.fromTree
                         [ { label = "test", item = I18Next.string "pre __weird __stuff__ __ suff" } ]
-                in
-                customTr malformedTranslations Underscore Text "test"
+            in
+            customTr malformedTranslations
+                Underscore
+                Text
+                "test"
                 [ { placeholder = "stuff", replacement = Link "Max" } ]
-                    |> Expect.equal [ Text "pre __weird ", Link "Max", Text " __ suff" ]
-        , test "can handle malformed nested outer placeholders" <|
-            \_ ->
-                let
-                    malformedTranslations =
-                        I18Next.fromTree [ { label = "test", item = I18Next.string "pre __weird __stuff__ __ suff" } ]
-                in
-                customTr malformedTranslations Underscore Text "test"
+                |> Expect.equal [ Text "pre __weird ", Link "Max", Text " __ suff" ]
+        , pure "can handle malformed nested outer placeholders" <| \_ ->
+            let
+                malformedTranslations =
+                    I18Next.fromTree [ { label = "test", item = I18Next.string "pre __weird __stuff__ __ suff" } ]
+            in
+            customTr malformedTranslations
+                Underscore
+                Text
+                "test"
                 [ { placeholder = "weird __stuff__ ", replacement = Link "Max" } ]
-                    |> Expect.equal [ Text "pre ", Link "Max", Text " suff" ]
-        , test "can handle malformed replacement, that looks like a placeholder" <|
-            \_ ->
-                let
-                    malformedTranslations =
-                        I18Next.fromTree [ { label = "test", item = I18Next.string "pre __placeholder__ suff" } ]
-                in
-                customTr malformedTranslations Underscore Text "test"
+                |> Expect.equal [ Text "pre ", Link "Max", Text " suff" ]
+        , pure "can handle malformed replacement, that looks like a placeholder" <| \_ ->
+            let
+                malformedTranslations =
+                    I18Next.fromTree [ { label = "test", item = I18Next.string "pre __placeholder__ suff" } ]
+            in
+            customTr malformedTranslations
+                Underscore
+                Text
+                "test"
                 [ { placeholder = "__placeholder__", replacement = Text "__placeholder__" } ]
-                    |> Expect.equal [ Text "pre __placeholder__ suff" ]
+                |> Expect.equal [ Text "pre __placeholder__ suff" ]
         {-
-        , Test.fuzz3 Fuzz.string (Fuzz.tuple ( Fuzz.string, Fuzz.string )) Fuzz.string "can replace an arbitrary  placeholder" <|
-            \pre ( placeholder, replacement ) post ->
-                let
-                    arbitraryTranslation =
-                        I18Next.fromTree [ ( "test", I18Next.string <| pre ++ "__" ++ placeholder ++ "__" ++ post ) ]
-                in
-                customTr arbitraryTranslation Underscore Text "test"
-                [ { placeholder =  placeholder, replacement = Link replacement } ]
-                    |> Expect.equal [ Text pre, Link replacement, Text post ]
+           , Test.fuzz3 Fuzz.string (Fuzz.tuple ( Fuzz.string, Fuzz.string )) Fuzz.string "can replace an arbitrary  placeholder" <|
+               \pre ( placeholder, replacement ) post ->
+                   let
+                       arbitraryTranslation =
+                           I18Next.fromTree [ ( "test", I18Next.string <| pre ++ "__" ++ placeholder ++ "__" ++ post ) ]
+                   in
+                   customTr arbitraryTranslation Underscore Text "test"
+                   [ { placeholder =  placeholder, replacement = Link replacement } ]
+                       |> Expect.equal [ Text pre, Link replacement, Text post ]
         -}
-        , test "can handle multiple occurences" <|
-            \_ ->
-                let
-                    multipleOccurences =
-                        I18Next.fromTree [ { label = "test", item = I18Next.string "pre __placeholder1__ a __placeholder2__ b __placeholder1__ c __placeholder2__ suff" } ]
-                in
-                customTr multipleOccurences Underscore Text "test"
+        , pure "can handle multiple occurences" <| \_ ->
+            let
+                multipleOccurences =
+                    I18Next.fromTree [ { label = "test", item = I18Next.string "pre __placeholder1__ a __placeholder2__ b __placeholder1__ c __placeholder2__ suff" } ]
+            in
+            customTr multipleOccurences
+                Underscore
+                Text
+                "test"
                 [ { placeholder = "placeholder1", replacement = Link "Max" }
                 , { placeholder = "placeholder2", replacement = Link "Pattern" }
                 ]
-                    |> Expect.equal [ Text "pre ", Link "Max", Text " a ", Link "Pattern", Text " b ", Link "Max", Text " c ", Link "Pattern", Text " suff" ]
-        , test "tr returns the key if it doesn not exists" <|
-            \{} ->
-                customTr translationsEn Curly Text "some.non-existing.key" []
-                    |> Expect.equal [ Text "some.non-existing.key" ]
+                |> Expect.equal [ Text "pre ", Link "Max", Text " a ", Link "Pattern", Text " b ", Link "Max", Text " c ", Link "Pattern", Text " suff" ]
+        , pure "tr returns the key if it doesn not exists" <| \{} ->
+            customTr translationsEn Curly Text "some.non-existing.key" []
+                |> Expect.equal [ Text "some.non-existing.key" ]
         ]
 
 
-translateWithPlaceholdersAndFallbackAndCustomizedReturnType : Test
+translateWithPlaceholdersAndFallbackAndCustomizedReturnType : Test {}
 translateWithPlaceholdersAndFallbackAndCustomizedReturnType =
-    describe "the customTrf function"
-        [ test "uses the german when the key exists" <|
-            \{} ->
-                customTrf langList Curly Text "greetings.hello" []
-                    |> Expect.equal [ Text "Hallo" ]
-        , test "uses english as a fallback" <|
-            \{} ->
-                customTrf langList Curly Text "englishOnly" []
-                    |> Expect.equal [ Text "This key only exists in english" ]
-        , test "uses the key if none is found" <|
-            \{} ->
-                customTrf langList Curly Text "some.non-existing.key" []
-                    |> Expect.equal [ Text "some.non-existing.key" ]
-        , test "translates and replaces in german when key is found" <|
-            \{} ->
-                customTrf langList Curly Text "greetings.goodDay"
+    group "the customTrf function"
+        [ pure "uses the german when the key exists" <| \{} ->
+            customTrf langList Curly Text "greetings.hello" []
+                |> Expect.equal [ Text "Hallo" ]
+        , pure "uses english as a fallback" <| \{} ->
+            customTrf langList Curly Text "englishOnly" []
+                |> Expect.equal [ Text "This key only exists in english" ]
+        , pure "uses the key if none is found" <| \{} ->
+            customTrf langList Curly Text "some.non-existing.key" []
+                |> Expect.equal [ Text "some.non-existing.key" ]
+        , pure "translates and replaces in german when key is found" <| \{} ->
+            customTrf langList
+                Curly
+                Text
+                "greetings.goodDay"
                 [ { placeholder = "firstName", replacement = Link "Peter" }
                 , { placeholder = "lastName", replacement = Link "Griffin" }
                 ]
-                    |> Expect.equal [ Text "Guten Tag ", Link "Peter", Text " ", Link "Griffin", Text "" ]
-        , test "translates and replaces in fallback when key is not found" <|
-            \{} ->
-                customTrf langList Curly Text "englishOnlyPlaceholder"
+                |> Expect.equal [ Text "Guten Tag ", Link "Peter", Text " ", Link "Griffin", Text "" ]
+        , pure "translates and replaces in fallback when key is not found" <| \{} ->
+            customTrf langList
+                Curly
+                Text
+                "englishOnlyPlaceholder"
                 [ { placeholder = "firstName", replacement = Link "Peter" }
                 , { placeholder = "lastName", replacement = Link "Griffin" }
                 ]
-                    |> Expect.equal [ Text "Only english with ", Link "Peter", Text " ", Link "Griffin", Text "" ]
-        , test "does not replace if the match can't be found" <|
-            \_ ->
-                customTrf langList Curly Text "greetings.goodDay"
+                |> Expect.equal [ Text "Only english with ", Link "Peter", Text " ", Link "Griffin", Text "" ]
+        , pure "does not replace if the match can't be found" <| \_ ->
+            customTrf langList
+                Curly
+                Text
+                "greetings.goodDay"
                 [ { placeholder = "lastName", replacement = Link "Max" } ]
-                    |> Expect.equal [ Text "Guten Tag {{firstName}} ", Link "Max", Text "" ]
+                |> Expect.equal [ Text "Guten Tag {{firstName}} ", Link "Max", Text "" ]
         ]
 
-translateWithFallback : Test
+
+translateWithFallback : Test {}
 translateWithFallback =
-    describe "the tf function"
-        [ test "uses the german when the key exists" <|
-            \{} ->
-                tf langList "greetings.hello"
-                    |> Expect.equal "Hallo"
-        , test "uses english as a fallback" <|
-            \{} ->
-                tf langList "englishOnly"
-                    |> Expect.equal "This key only exists in english"
-        , test "uses the key if none is found" <|
-            \{} ->
-                tf langList "some.non-existing.key"
-                    |> Expect.equal "some.non-existing.key"
+    group "the tf function"
+        [ pure "uses the german when the key exists" <| \{} ->
+            tf langList "greetings.hello"
+                |> Expect.equal "Hallo"
+        , pure "uses english as a fallback" <| \{} ->
+            tf langList "englishOnly"
+                |> Expect.equal "This key only exists in english"
+        , pure "uses the key if none is found" <| \{} ->
+            tf langList "some.non-existing.key"
+                |> Expect.equal "some.non-existing.key"
         ]
 
 
-translateWithPlaceholdersAndFallback : Test
+translateWithPlaceholdersAndFallback : Test {}
 translateWithPlaceholdersAndFallback =
-    describe "the trf function"
-        [ test "uses the german when the key exists" <|
-            \{} ->
-                trf langList Curly "greetings.hello" replacements
-                    |> Expect.equal "Hallo"
-        , test "uses english as a fallback" <|
-            \{} ->
-                trf langList Curly "englishOnly" replacements
-                    |> Expect.equal "This key only exists in english"
-        , test "uses the key if none is found" <|
-            \{} ->
-                trf langList Curly "some.non-existing.key" replacements
-                    |> Expect.equal "some.non-existing.key"
-        , test "translates and replaces in german when key is found" <|
-            \{} ->
-                trf langList Curly "greetings.goodDay" replacements
-                    |> Expect.equal "Guten Tag Peter Griffin"
-        , test "translates and replaces in fallback when key is not found" <|
-            \{} ->
-                trf langList Curly "englishOnlyPlaceholder" replacements
-                    |> Expect.equal "Only english with Peter Griffin"
+    group "the trf function"
+        [ pure "uses the german when the key exists" <| \{} ->
+            trf langList Curly "greetings.hello" replacements
+                |> Expect.equal "Hallo"
+        , pure "uses english as a fallback" <| \{} ->
+            trf langList Curly "englishOnly" replacements
+                |> Expect.equal "This key only exists in english"
+        , pure "uses the key if none is found" <| \{} ->
+            trf langList Curly "some.non-existing.key" replacements
+                |> Expect.equal "some.non-existing.key"
+        , pure "translates and replaces in german when key is found" <| \{} ->
+            trf langList Curly "greetings.goodDay" replacements
+                |> Expect.equal "Guten Tag Peter Griffin"
+        , pure "translates and replaces in fallback when key is not found" <| \{} ->
+            trf langList Curly "englishOnlyPlaceholder" replacements
+                |> Expect.equal "Only english with Peter Griffin"
         ]
 
 
-inspecting : Test
+inspecting : Test {}
 inspecting =
     let
         containedKeys =
@@ -370,63 +364,67 @@ inspecting =
             , "greetings.goodDay"
             ]
     in
-    describe "inspecting"
-        [ describe "keys" <|
-            [ test "gets the keys of the contained translations" <|
-                \{} ->
-                    -- use Sets because the key order is undetermined
-                    keys translationsDe
-                        |> Set.fromArray
-                        |> Expect.equal (Set.fromArray containedKeys)
+    group "inspecting"
+        [ group "keys" <|
+            [ pure "gets the keys of the contained translations" <| \{} ->
+                -- use Sets because the key order is undetermined
+                keys translationsDe
+                    |> Set.fromArray
+                    |> Expect.equal (Set.fromArray containedKeys)
             ]
-        , describe "hasKey"
-            [ test "is true when key is contained" <|
-                \{} ->
-                    hasKey translationsDe "greetings.hello"
-                        |> Expect.equal True -- "key should be contained but isn't"
-            , test "is false when key is not contained" <|
-                \{} ->
-                    hasKey translationsDe "some.key.that.doesnt.exist"
-                        |> Expect.equal False -- "key should not be contained but is"
+        , group "hasKey"
+            [ pure "is true when key is contained" <| \{} ->
+                hasKey translationsDe "greetings.hello"
+                    |> Expect.equal True -- "key should be contained but isn't"
+            , pure "is false when key is not contained" <| \{} ->
+                hasKey translationsDe "some.key.that.doesnt.exist"
+                    |> Expect.equal False -- "key should not be contained but is"
             ]
         ]
 
 
-customTranslations : Test
+customTranslations : Test {}
 customTranslations =
-    describe "custom translations"
-        [ fuzz Fuzz.string "can build working translations with a string" <|
-            \str ->
-                let
-                    translations =
-                        I18Next.fromTree [ { label = "test", item = I18Next.string str } ]
-                in
-                t translations "test" |> Expect.equal str
-        , fuzz Fuzz.string "can build working translations with an object" <|
-            \str ->
-                let
-                    translations =
-                        I18Next.fromTree
-                            [ { label = "obj"
-                              , item = I18Next.object
+    group "custom translations"
+        [ fuzz Fuzz.string "can build working translations with a string" <| \str ->
+            let
+                translations =
+                    I18Next.fromTree [ { label = "test", item = I18Next.string str } ]
+            in
+            t translations "test" |> Expect.equal str
+        , fuzz Fuzz.string "can build working translations with an object" <| \str ->
+            let
+                translations =
+                    I18Next.fromTree
+                        [ { label = "obj"
+                          , item =
+                                I18Next.object
                                     [ { label = "test", item = I18Next.string str } ]
-                              }
-                            ]
-                in
-                t translations "obj.test" |> Expect.equal str
+                          }
+                        ]
+            in
+            t translations "obj.test" |> Expect.equal str
         ]
 
 
-suite : Test
-suite =
-    describe "Original tests"
-        [ decode
-        , translate
-        , translateWithPlaceholders
-        , translateWithCustomizedReturnType
-        , translateWithPlaceholdersAndFallbackAndCustomizedReturnType
-        , translateWithFallback
-        , translateWithPlaceholdersAndFallback
-        , inspecting
-        , customTranslations
-        ]
+suites : Array Test.Suite
+suites =
+    [ Test.suite
+        { name = "Original tests"
+        , setUpSuite = Test.noSuiteFixture
+        , tearDownSuite = Test.noTearDown
+        , setUp = Test.noFixture
+        , tearDown = Test.noTearDown
+        , tests =
+            [ decode
+            , translate
+            , translateWithPlaceholders
+            , translateWithCustomizedReturnType
+            , translateWithPlaceholdersAndFallbackAndCustomizedReturnType
+            , translateWithFallback
+            , translateWithPlaceholdersAndFallback
+            , inspecting
+            , customTranslations
+            ]
+        }
+    ]
