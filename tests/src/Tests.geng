@@ -1,4 +1,4 @@
-module Tests exposing (..)
+module Tests exposing (suites)
 
 import Expect
 import Fuzz
@@ -19,7 +19,7 @@ import I18Next exposing
     )
 import Json.Decode as Decode
 import Set
-import Test exposing (..)
+import Test exposing (Test, fuzz, group, pure)
 
 
 translationJsonEn : String
